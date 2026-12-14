@@ -69,10 +69,20 @@ export const es = {
     style: { label: "Cómo te gusta el coche", stable: "Estable", agile: "Ágil" },
     resultTitle: "Prueba en este orden",
     resultNote: "Un cambio cada vez y una tanda de cinco vueltas para notarlo. Son valores orientativos: cada coche responde a su manera.",
+    corner: {
+      title: "Dónde lo notas",
+      label: "Esquema de una curva {speed} con {symptom}. Fase: {phase}",
+      ideal: "Trazada ideal",
+      actual: "Lo que hace el coche",
+    },
     car: {
       name: "Porsche 911 GT3 R (992)",
-      label: "Porsche 911 GT3 R de perfil con el ajuste {setting} resaltado: pasa de {from} a {to}",
+      label: "Porsche 911 GT3 R de perfil y de frente con el ajuste {setting} resaltado: pasa de {from} a {to}",
       sheet: "Hoja de setup",
+      session: "Box · Práctica libre",
+      change: "Cambio {n} de {total}",
+      base: "Base",
+      views: { side: "Lateral", front: "Frontal" },
       show: "Ver en el coche",
       note: "Valores de referencia para ver el efecto de cada cambio, no un setup para cargar.",
       settings: {
