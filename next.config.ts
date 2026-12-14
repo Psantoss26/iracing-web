@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  devIndicators: false,
   partialPrefetching: true,
   turbopack: {
     rules: {
@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      { source: "/", destination: "/es", permanent: false },
+      // Sin esto, /favicon.ico cae en la ruta [lang] y renderiza un 404.
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+    ];
   },
 };
 

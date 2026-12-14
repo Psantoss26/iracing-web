@@ -1,26 +1,197 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-asphalt: #15161a;
+  --color-carbon: #1f2127;
+  --color-line: #30333c;
+  --color-fog: #a0a5b0;
+  --color-chalk: #f2f3f5;
+  --color-paper: #e6e8eb;
+  --color-paper-deep: #d9dce1;
+  --color-graphite: #5a5f6b;
+  --color-ink: #15161a;
+  --color-sector: #b26dff;
+  --color-sector-ink: #7a2fe0;
+  --color-pb: #34d58a;
+  --color-pb-ink: #13804f;
+  --color-pb-chart: #27b574; /* verde de la traza «Tú»: pasa la banda de luminosidad sobre asfalto */
+  --color-slow: #f4c430;
+  --color-slow-ink: #8a6a00;
+  --color-brake: #ff4d3d;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(3.25rem, 8.5vw, 8.5rem);
+  --text-display--line-height: 0.92;
+  --text-h2: clamp(2.25rem, 4.6vw, 4rem);
+  --text-h2--line-height: 1;
+  --text-h3: 1.6rem;
+  --text-h3--line-height: 1.15;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+
+  --radius-control: 2px;
+  --radius-panel: 6px;
+
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    font-size: 106.25%; /* 17 px */
+    background: var(--color-asphalt);
+    color: var(--color-chalk);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Los estados de partida de las animaciones (tarjetas giradas, filas
+     desplazadas) no deben ensanchar la página en móvil. `clip` en vez de
+     `hidden` para no crear un contenedor de scroll que rompa sticky y pin. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sector);
+    outline-offset: 3px;
+  }
+
+  .surface-paper :focus-visible {
+    outline-color: var(--color-sector-ink);
+  }
+
+  ::selection {
+    background: var(--color-sector);
+    color: var(--color-asphalt);
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Rotulación de carrocería: ancha, itálica, pesada. El ancho es una variable para animarlo. */
+  .type-livery {
+    --wdth: 125;
+    font-style: italic;
+    font-weight: 800;
+    font-variation-settings: "wdth" var(--wdth);
+    letter-spacing: -0.02em;
+  }
+
+  .type-wide {
+    font-variation-settings: "wdth" 112;
+  }
+
+  .nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shell {
+    padding-inline: var(--spacing-gutter);
+    max-width: 96rem;
+    margin-inline: auto;
+  }
+
+  .surface-asphalt {
+    position: relative;
+    background-color: var(--color-asphalt);
+    color: var(--color-chalk);
+    isolation: isolate;
+  }
+
+  /* Grano de asfalto: ruido SVG al 6 % */
+  .surface-asphalt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .surface-paper {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Corte en diagonal: solo para elementos «de pista» */
+  .cut-corner {
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--radius-control);
+    font-weight: 650;
+    font-variation-settings: "wdth" 110;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--color-sector);
+    color: var(--color-asphalt);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .btn-primary:hover {
+    background: #c592ff;
+  }
+
+  .btn-ghost {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-chalk);
+  }
+
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--color-fog);
+  }
+
+  .surface-paper .btn-ghost {
+    box-shadow: inset 0 0 0 1px #b8bcc4;
+    color: var(--color-ink);
+  }
+
+  .surface-paper .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--color-graphite);
+  }
+
+  .prose-measure {
+    max-width: 62ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
