@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -22,7 +23,15 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.log
+
+# editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 
 # debug
 npm-debug.log*
@@ -32,6 +41,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +49,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code: se comparte la config del proyecto (launch.json, settings.json, skills);
+# lo personal o temporal de cada máquina, no
+.claude/settings.local.json
+.claude/worktrees/
+.claude/*.local.*
+CLAUDE.local.md
