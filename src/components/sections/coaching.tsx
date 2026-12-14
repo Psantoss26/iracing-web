@@ -83,7 +83,7 @@ export function Coaching({ t, locale }: Props) {
   return (
     <section id="coaching" ref={root} aria-labelledby="coaching-title" className="surface-asphalt border-t border-line py-28 lg:py-36">
       <div className="shell">
-        <SectionHeading id="coaching-title" title={t.title} lead={t.lead} />
+        <SectionHeading eyebrow={t.eyebrow} id="coaching-title" title={t.title} lead={t.lead} />
 
         <div className="mt-16 grid gap-12 xl:grid-cols-12">
           <figure data-chart className="xl:col-span-8">

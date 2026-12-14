@@ -1,8 +1,8 @@
 export const es = {
   meta: {
-    title: "Tenthwise · Setups, telemetría y coaching para iRacing",
+    title: "Tenthwise · Setups, configurador y coaching para iRacing",
     description:
-      "Setups abiertos y explicados, un configurador que se adapta a tu forma de conducir, una guía para hacer tus propios setups, overlays y coaching con telemetría para pilotos de iRacing.",
+      "Setups abiertos y explicados, un configurador que se adapta a tu forma de conducir y coaching con telemetría para pilotos de iRacing.",
   },
   skipLink: "Saltar al contenido",
   nav: {
@@ -13,10 +13,7 @@ export const es = {
     links: [
       { href: "#setups", label: "Setups" },
       { href: "#configurador", label: "Configurador" },
-      { href: "#guia", label: "Guía" },
-      { href: "#overlays", label: "Overlays" },
       { href: "#coaching", label: "Coaching" },
-      { href: "#datos", label: "Datos" },
     ],
     cta: "Probar el configurador",
   },
@@ -24,7 +21,7 @@ export const es = {
     title: "Cada décima cuenta.",
     lead: "Setups que puedes leer, un configurador que se adapta a cómo conduces y telemetría que te dice dónde están las décimas. Hecho para pilotos de iRacing.",
     primary: "Explorar setups",
-    secondary: "Leer la guía",
+    secondary: "Ver el coaching",
     countdownLabel: "El calendario semanal cambia en",
     units: { days: "d", hours: "h", minutes: "m", seconds: "s" },
     track: {
@@ -40,6 +37,7 @@ export const es = {
     },
   },
   setups: {
+    eyebrow: "01 · Setups",
     title: "Setups abiertos, con sus porqués",
     lead: "Cada hoja te dice para qué coche y circuito es, qué tiempo marca y con qué pista se hizo: temperatura, cielo y goma. Cópiala, pruébala y cámbiala a tu gusto.",
     filterLabel: "Filtrar por clase",
@@ -58,6 +56,7 @@ export const es = {
     sample: "Setups de ejemplo. La biblioteca abre con la primera temporada.",
   },
   configurator: {
+    eyebrow: "02 · Configurador",
     title: "Dinos qué hace el coche y te decimos qué tocar",
     lead: "Elige dónde se queja el coche y cómo te gusta que vaya. Te damos los cambios en el orden en que conviene probarlos.",
     phase: { legend: "Fase de la curva", options: { entry: "Entrada", mid: "Vértice", exit: "Salida" } },
@@ -161,54 +160,8 @@ export const es = {
       },
     } as Record<string, { change: string; amount: string; why: string }>,
   },
-  guide: {
-    title: "Haz tu propio setup en cinco pasos",
-    lead: "No hace falta ser ingeniero. Hace falta método: una base, constancia y un cambio cada vez.",
-    progressLabel: "Paso {n} de {total}",
-    steps: [
-      {
-        title: "Parte de una base que conoces",
-        text: "Carga el setup fijo de la serie o uno abierto y no lo toques en la primera tanda. Necesitas una referencia que puedas repetir.",
-        tip: "Guárdalo con un nombre como «base-spa-v1».",
-      },
-      {
-        title: "Rueda hasta ser constante",
-        text: "Haz tandas de cinco vueltas con menos de tres décimas entre ellas. Si tus tiempos bailan más, lo que hay que mejorar es la constancia, no el coche.",
-        tip: "Mira el delta, no el cronómetro.",
-      },
-      {
-        title: "Describe el problema por fase de curva",
-        text: "Entrada, vértice o salida; curva lenta o rápida; el coche no gira o se va de atrás. Con eso ya sabes por dónde empezar.",
-        tip: "El configurador hace este paso por ti.",
-      },
-      {
-        title: "Cambia una sola cosa",
-        text: "Un cambio, una tanda. Si tocas dos cosas a la vez no sabrás cuál ha funcionado ni cuál ha empeorado el coche.",
-        tip: "Anota el cambio y lo que notas justo al bajarte.",
-      },
-      {
-        title: "Compruébalo con la telemetría",
-        text: "Compara la tanda nueva con la anterior: dónde frenas, la velocidad mínima y cuándo vuelves al gas. Si mejora, esa es tu nueva base.",
-        tip: "Guarda cada versión: «base-spa-v2», «v3»…",
-      },
-    ],
-  },
-  overlays: {
-    title: "Overlays que se leen de un vistazo",
-    lead: "Lo que necesitas en carrera y nada más: quién va cerca, si ganas o pierdes tiempo, cuánto combustible te queda y qué hacen tus pies.",
-    note: "Así se verán en carrera. Los datos de esta demo son simulados.",
-    relative: { title: "Relativo", you: "Tú" },
-    delta: { title: "Delta con tu mejor vuelta" },
-    fuel: {
-      title: "Combustible",
-      remaining: "En el depósito",
-      perLap: "Por vuelta",
-      laps: "Vueltas que te da",
-      toFinish: "Para acabar",
-    },
-    inputs: { title: "Entradas", throttle: "Gas", brake: "Freno", steer: "Volante", gear: "Marcha" },
-  },
   coaching: {
+    eyebrow: "03 · Coaching",
     title: "Tu vuelta contra la de referencia",
     lead: "Comparamos tu telemetría con una vuelta rápida en el mismo coche y te decimos en qué curvas está el tiempo y por qué.",
     chartLabel: "Velocidad a lo largo de la vuelta: la tuya y la de referencia",
@@ -226,26 +179,6 @@ export const es = {
     tableToggle: "Ver los datos en una tabla",
     table: { corner: "Curva", you: "Tu mínima", reference: "Mínima de referencia", loss: "Tiempo perdido (s)" },
   },
-  data: {
-    title: "Tus datos de iRacing, cuando abran la puerta",
-    lead: "Calendario de series, estadísticas de tu carrera deportiva, clasificaciones de cada carrera y rankings por coche y circuito. Todo depende de que iRacing nos dé acceso a su API de datos; mientras tanto, así es como se verá.",
-    badge: "Con datos de ejemplo",
-    calendar: {
-      title: "Esta semana",
-      week: "Semana {n}",
-      columns: { series: "Serie", track: "Circuito", next: "Próxima salida" },
-    },
-    profile: {
-      title: "Tu temporada",
-      stats: { irating: "iRating", sr: "Safety rating", starts: "Salidas", top5: "Top 5" },
-      trend: "Evolución del iRating en las últimas 12 carreras",
-    },
-    ranking: {
-      title: "Ranking por circuito",
-      caption: "Mejores vueltas en Spa-Francorchamps con GT3, esta semana",
-      columns: { pos: "Pos.", driver: "Piloto", time: "Vuelta", gap: "Diferencia" },
-    },
-  },
   closing: {
     title: "Sal a pista con un plan.",
     lead: "Empieza por un setup abierto, ajústalo a tu manera y mira en la telemetría dónde están tus décimas.",
@@ -257,7 +190,7 @@ export const es = {
     navLabel: "Secciones del pie",
     disclaimer:
       "Tenthwise es un proyecto independiente de la comunidad. No está afiliado a iRacing.com Motorsport Simulations ni cuenta con su respaldo. iRacing es una marca de su propietario.",
-    sample: "Los datos de calendario, rankings y perfiles que ves aquí son de ejemplo.",
+    sample: "Los setups, los tiempos y las vueltas que ves aquí son de ejemplo.",
     copyright: "© 2026 Tenthwise",
     backToTop: "Volver arriba",
   },

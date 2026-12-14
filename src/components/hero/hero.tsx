@@ -68,7 +68,7 @@ export function Hero({ t, locale }: Props) {
               <a href="#setups" className="btn btn-primary">
                 {t.primary}
               </a>
-              <a href="#guia" className="btn btn-ghost">
+              <a href="#coaching" className="btn btn-ghost">
                 {t.secondary}
               </a>
             </div>

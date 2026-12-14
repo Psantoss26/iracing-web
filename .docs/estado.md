@@ -9,11 +9,12 @@ Actualizado el 14-12-2026.
 - Hero: shader WebGL2 de estelas que reacciona a la velocidad del scroll, circuito ficticio
   que se dibuja con un coche dando vueltas y sectores que se colorean, y una cuenta atrás al
   cambio de semana del calendario (martes 00:00 UTC).
-- Secciones: setups (filtro con Flip), configurador (funciona con reglas orientativas),
-  guía en carril horizontal, overlays en vivo, coaching con trazas, datos de ejemplo y cierre.
+- Secciones: solo tres, numeradas en el menú y en su rótulo: 01 Setups (filtro con Flip),
+  02 Configurador (reglas orientativas) y 03 Coaching (trazas), más el cierre. La guía, los
+  overlays y los datos del piloto se quitaron el 14-12-2026; su código está en `a429727`.
 - Rutas por idioma (`/es`) y diccionario de textos, preparado para un segundo idioma.
 - Reduced-motion respetado en todo; sin JS se ve el contenido en su estado final.
-- 39 tests (lógica y componentes), tipos, lint y build en verde.
+- 33 tests (lógica y componentes), tipos, lint y build en verde.
 
 ## Hecho: landing más visual (14-12-2026)
 
@@ -36,10 +37,9 @@ Actualizado el 14-12-2026.
 
 ## Pendiente
 
-- Repositorio sin commits propios: todo el trabajo está sin commitear.
 - Diccionario en inglés.
 - Páginas reales para cada sección (hoy son anclas de la landing).
-- Calendario, estadísticas, scoreboards y rankings: dependen de tener acceso a la API de datos
-  de iRacing. En la landing se enseñan con datos de ejemplo marcados como tales.
+- Guía, overlays y datos del piloto (calendario, estadísticas, rankings): fuera de la landing
+  por ahora; los datos dependen de tener acceso a la API de iRacing.
 - Setups públicos y configurador con datos reales, en lugar de mocks y reglas orientativas.
 - Despliegue: no hay ninguno configurado.

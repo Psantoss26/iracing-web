@@ -47,7 +47,7 @@ export function Configurator({ t }: Props) {
   return (
     <section id="configurador" ref={root} aria-labelledby="configurator-title" className="surface-asphalt py-28 lg:py-36">
       <div className="shell">
-        <SectionHeading id="configurator-title" title={t.title} lead={t.lead} />
+        <SectionHeading eyebrow={t.eyebrow} id="configurator-title" title={t.title} lead={t.lead} />
 
         <div className="mt-16 grid gap-12 lg:grid-cols-12">
           <form className="space-y-8 lg:col-span-5" onSubmit={(e) => e.preventDefault()}>

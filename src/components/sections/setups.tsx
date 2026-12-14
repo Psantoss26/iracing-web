@@ -74,7 +74,7 @@ export function Setups({ t, locale }: Props) {
   return (
     <section id="setups" ref={root} aria-labelledby="setups-title" className="surface-paper py-28 lg:py-36">
       <div className="shell">
-        <SectionHeading id="setups-title" title={t.title} lead={t.lead} tone="paper" />
+        <SectionHeading eyebrow={t.eyebrow} id="setups-title" title={t.title} lead={t.lead} tone="paper" />
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
           <div role="group" aria-label={t.filterLabel} className="flex flex-wrap gap-2">

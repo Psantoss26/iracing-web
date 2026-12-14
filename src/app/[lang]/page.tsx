@@ -3,10 +3,7 @@ import { Hero } from "@/components/hero/hero";
 import { Closing } from "@/components/sections/closing";
 import { Coaching } from "@/components/sections/coaching";
 import { Configurator } from "@/components/sections/configurator";
-import { DataPreview } from "@/components/sections/data";
-import { Guide } from "@/components/sections/guide";
 import { HeadingReveal } from "@/components/sections/heading-reveal";
-import { Overlays } from "@/components/sections/overlays";
 import { Setups } from "@/components/sections/setups";
 import { SiteNav } from "@/components/site-nav";
 import { hasLocale } from "@/i18n/config";
@@ -30,10 +27,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Hero t={dict.hero} locale={lang} />
         <Setups t={dict.setups} locale={lang} />
         <Configurator t={dict.configurator} />
-        <Guide t={dict.guide} />
-        <Overlays t={dict.overlays} locale={lang} />
         <Coaching t={dict.coaching} locale={lang} />
-        <DataPreview t={dict.data} locale={lang} />
       </main>
       <Closing t={dict.closing} footer={dict.footer} nav={dict.nav} />
       <HeadingReveal />
