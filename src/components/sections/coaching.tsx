@@ -5,6 +5,7 @@ import { coachingComparison as cmp, coachingLosses, referenceLap, yourLap } from
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatSeconds } from "@/lib/format";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { GhostDuel } from "./ghost-duel";
 import { SectionHeading } from "./section-heading";
 
 type Props = { t: Dictionary["coaching"]; locale: string };
@@ -190,7 +191,8 @@ export function Coaching({ t, locale }: Props) {
           </figure>
 
           <div data-findings className="xl:col-span-4">
-            <p className="type-wide text-h3 font-bold">{t.total.replace("{s}", total)}</p>
+            <GhostDuel t={t.duel} corner={coachingLosses[0].corner} loss={coachingLosses[0].loss} locale={locale} />
+            <p className="type-wide mt-10 text-h3 font-bold">{t.total.replace("{s}", total)}</p>
             <ol aria-labelledby="coaching-title" className="mt-8 space-y-4">
               {coachingLosses.map((f, i) => (
                 <li key={f.corner} data-finding className="cut-corner grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 bg-carbon p-5">

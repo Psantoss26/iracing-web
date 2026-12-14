@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { coachingLosses } from "@/data/coaching-lap";
 import { publicSetups } from "@/data/setups";
 import { es } from "@/i18n/dictionaries/es";
-import { formatSeconds } from "@/lib/format";
+import { formatLapTime, formatSeconds } from "@/lib/format";
 import { rules } from "@/lib/setup-advisor";
 import { Coaching } from "./coaching";
 import { Configurator } from "./configurator";
-import { Setups } from "./setups";
+import { Setups, STRIP_SECTORS } from "./setups";
 
 describe("Diccionario", () => {
   it("la navegación solo lleva a Setups, Configurador y Coaching", () => {
@@ -65,6 +65,24 @@ describe("Setups", () => {
   });
 });
 
+describe("Franja de carrera de Setups", () => {
+  it("los parciales suman el tiempo de la hoja que enseña", () => {
+    const sum = STRIP_SECTORS.reduce((a, b) => a + b, 0);
+    expect(formatLapTime(sum, "es")).toBe(publicSetups[0].lapTime);
+  });
+
+  it("con reduced-motion se queda en la meta, con la vuelta cerrada y los sectores encendidos", () => {
+    const { container } = render(<Setups t={es.setups} locale="es" />);
+    const lap = publicSetups[0].lapTime;
+    expect(screen.getByRole("img", { name: new RegExp(`${publicSetups[0].track}.*${lap}`) })).toBeInTheDocument();
+    expect(container.querySelector("[data-car]")).toHaveAttribute("transform", expect.stringMatching(/^translate\(940 /));
+    expect(container.querySelector("[data-lap]")).toHaveTextContent(lap);
+    const sectors = container.querySelectorAll<HTMLElement>("[data-sector]");
+    expect(sectors).toHaveLength(3);
+    for (const s of sectors) expect(s.style.opacity).toBe("");
+  });
+});
+
 describe("Configurador", () => {
   const changes = () =>
     within(screen.getByRole("list", { name: es.configurator.resultTitle }))
@@ -115,5 +133,20 @@ describe("Coaching", () => {
       expect(items[i]).toHaveTextContent(formatSeconds(f.loss, "es", { signed: true }));
       expect(items[i]).toHaveTextContent(es.coaching.findings[i]);
     });
+  });
+});
+
+describe("Duelo con el fantasma de Coaching", () => {
+  it("con reduced-motion enseña el hueco ya abierto y los dos coches a la salida de la curva", () => {
+    const { container } = render(<Coaching t={es.coaching} locale="es" />);
+    const [first] = coachingLosses;
+    const gap = formatSeconds(first.loss, "es", { signed: true });
+    expect(
+      screen.getByRole("img", { name: es.coaching.duel.label.replace("{n}", String(first.corner + 1)).replace("{s}", gap) }),
+    ).toBeInTheDocument();
+    expect(container.querySelector("[data-gap]")).toHaveTextContent(gap);
+    const x = (sel: string) => Number(container.querySelector(sel)!.getAttribute("transform")!.match(/translate\((\d+)/)![1]);
+    // Salen hacia la izquierda: la referencia va por delante, con x menor.
+    expect(x("[data-ghost]")).toBeLessThan(x("[data-you]"));
   });
 });
