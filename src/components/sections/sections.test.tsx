@@ -76,7 +76,8 @@ describe("Franja de carrera de Setups", () => {
     const lap = publicSetups[0].lapTime;
     expect(screen.getByRole("img", { name: new RegExp(`${publicSetups[0].track}.*${lap}`) })).toBeInTheDocument();
     expect(container.querySelector("[data-car]")).toHaveAttribute("transform", expect.stringMatching(/^translate\(940 /));
-    expect(container.querySelector("[data-lap]")).toHaveTextContent(lap);
+    const lapCell = screen.getByText(es.setups.strip.lap).closest("div")!;
+    expect(lapCell).toHaveTextContent(lap);
     const sectors = container.querySelectorAll<HTMLElement>("[data-sector]");
     expect(sectors).toHaveLength(3);
     for (const s of sectors) expect(s.style.opacity).toBe("");
@@ -144,7 +145,7 @@ describe("Duelo con el fantasma de Coaching", () => {
     expect(
       screen.getByRole("img", { name: es.coaching.duel.label.replace("{n}", String(first.corner + 1)).replace("{s}", gap) }),
     ).toBeInTheDocument();
-    expect(container.querySelector("[data-gap]")).toHaveTextContent(gap);
+    expect(screen.getByText(es.coaching.duel.gap, { exact: false })).toHaveTextContent(gap);
     const x = (sel: string) => Number(container.querySelector(sel)!.getAttribute("transform")!.match(/translate\((\d+)/)![1]);
     // Salen hacia la izquierda: la referencia va por delante, con x menor.
     expect(x("[data-ghost]")).toBeLessThan(x("[data-you]"));

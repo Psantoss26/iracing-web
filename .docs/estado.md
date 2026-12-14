@@ -31,9 +31,11 @@ Actualizado el 14-12-2026.
   copyright de iRacing: Pablo decidió usarlos igualmente. Si se cambia un render en
   `public/cars/`, hay que borrar `.next/dev/cache/images` o el servidor de desarrollo sigue
   sirviendo la imagen vieja.
-- Configurador: Porsche 911 GT3 R (992) dibujado en SVG (`gt3-car.tsx`). La altura, el ala,
-  el reparto de frenada, las barras, el diferencial y el control de tracción se ven en el coche;
-  cada consejo tiene «Ver en el coche» y la hoja de setup marca el valor que cambia.
+- Configurador: foto real de perfil del Porsche 911 GT3 R en `public/cars/porsche-911-gt3-r-perfil.webp`
+  (2400×1000, exportada con sharp; el crédito va en el pie de foto). Sobre la foto hay puntos
+  colocados en cada pieza (`SPOTS` en `configurator.tsx`, en % de la imagen); si se cambia la foto
+  hay que recolocarlos. Las etiquetas salen desde `lg`; en pantallas pequeñas los ajustes van en una
+  lista debajo. Cada consejo tiene «Ver en el coche» y resalta su pieza.
 
 ## Pendiente
 

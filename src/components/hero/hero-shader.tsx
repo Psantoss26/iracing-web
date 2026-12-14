@@ -236,6 +236,15 @@ export function HeroShader() {
       gl.viewport(0, 0, w, h);
       draw();
     };
+    // Libera lo que se creó en la GPU. No se pierde el contexto a propósito: en StrictMode el efecto se
+    // vuelve a montar sobre el mismo lienzo y getContext devolvería un contexto perdido.
+    const release = () => {
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    };
+
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     resize();
@@ -245,7 +254,10 @@ export function HeroShader() {
       dist = 37;
       time = 4;
       draw();
-      return () => ro.disconnect();
+      return () => {
+        ro.disconnect();
+        release();
+      };
     }
 
     let raf = 0;
@@ -295,6 +307,7 @@ export function HeroShader() {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      release();
     };
   }, []);
 

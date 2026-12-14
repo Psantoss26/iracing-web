@@ -175,6 +175,10 @@ no parecía un circuito y el GT3 del configurador era un dibujo de juguete.
 - Coaching: duelo con el coche fantasma: tu coche y el de referencia recorren la misma curva con el
   scroll y se ve dónde se abre el hueco.
 
+**Cambio del mismo día:** Pablo no quiere un coche dibujado. El configurador enseña una foto real
+del GT3 con sus piezas señaladas y los ajustes encima, y nada más: se quitan el plano, las cotas,
+la vista frontal y el esquema de curva.
+
 **No objetivos:** cambiar los renders de Setups, datos reales, logos o marcas de terceros,
 dependencias nuevas (todo en SVG, WebGL y GSAP).
 

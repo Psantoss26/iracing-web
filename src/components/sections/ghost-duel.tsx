@@ -1,12 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatSeconds } from "@/lib/format";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { TopCar } from "./top-car";
 
-type Props = { t: Dictionary["coaching"]["duel"]; corner: number; loss: number; locale: string };
+type Props = {
+  t: Dictionary["coaching"]["duel"];
+  corner: number;
+  loss: number;
+  locale: string;
+};
 
 // Horquilla a derechas: recta de frenada, curva y salida hacia la izquierda.
 const LINE = "M20 64L236 64C340 64 372 132 352 190C336 236 290 250 232 250";
@@ -21,6 +26,8 @@ const youPath = `${LINE}L${YOU_END} 250`;
  */
 export function GhostDuel({ t, corner, loss, locale }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const gapRef = useRef<HTMLSpanElement>(null);
+  const maskId = `${useId()}-trail`;
   const gap = formatSeconds(loss, locale, { signed: true });
 
   useGSAP(
@@ -28,15 +35,52 @@ export function GhostDuel({ t, corner, loss, locale }: Props) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const proxy = { s: 0 };
-        const gapText = root.current!.querySelector<HTMLElement>("[data-gap]")!;
+        const gapText = gapRef.current;
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top 80%", end: "bottom 35%", scrub: 0.6 },
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top 80%",
+            end: "bottom 35%",
+            scrub: 0.6,
+          },
         });
-        tl.to("[data-ghost]", { motionPath: { path: refPath, autoRotate: true }, duration: 1, immediateRender: true }, 0)
+        tl.to(
+          "[data-ghost]",
+          {
+            motionPath: { path: refPath, autoRotate: true },
+            duration: 1,
+            immediateRender: true,
+          },
+          0,
+        )
           // Tú frenas antes y pasas más lento por el vértice: el hueco se abre en la curva.
-          .to("[data-you]", { motionPath: { path: youPath, autoRotate: true }, duration: 1, ease: "power1.in", immediateRender: true }, 0)
-          .fromTo(proxy, { s: 0 }, { s: loss, duration: 0.7, ease: "power2.in", onUpdate: () => (gapText.textContent = formatSeconds(proxy.s, locale, { signed: true })) }, 0.3)
+          .to(
+            "[data-you]",
+            {
+              motionPath: { path: youPath, autoRotate: true },
+              duration: 1,
+              ease: "power1.in",
+              immediateRender: true,
+            },
+            0,
+          )
+          .fromTo(
+            proxy,
+            { s: 0 },
+            {
+              s: loss,
+              duration: 0.7,
+              ease: "power2.in",
+              onUpdate: () => {
+                if (gapText)
+                  gapText.textContent = formatSeconds(proxy.s, locale, {
+                    signed: true,
+                  });
+              },
+            },
+            0.3,
+          )
           .from("[data-trail]", { drawSVG: "0%", duration: 1 }, 0);
       });
       return () => mm.revert();
@@ -49,7 +93,10 @@ export function GhostDuel({ t, corner, loss, locale }: Props) {
       <div className="flex items-baseline justify-between gap-4">
         <p className="text-small text-fog">{t.title.replace("{n}", String(corner + 1))}</p>
         <p className="nums text-small text-fog">
-          {t.gap} <span data-gap className="type-livery text-[1.4rem] text-brake">{gap}</span>
+          {t.gap}{" "}
+          <span ref={gapRef} className="type-livery text-[1.4rem] text-brake">
+            {gap}
+          </span>
         </p>
       </div>
 
@@ -80,8 +127,19 @@ export function GhostDuel({ t, corner, loss, locale }: Props) {
             </text>
           </g>
         ))}
-        {/* Trazada ideal */}
-        <path data-trail d={refPath} stroke="var(--color-sector)" strokeWidth="1.5" strokeDasharray="5 5" fill="none" opacity="0.55" />
+        {/* Trazada ideal: discontinua, se descubre con una máscara para no pisar sus trazos */}
+        <mask id={maskId} maskUnits="userSpaceOnUse">
+          <path data-trail d={refPath} stroke="#fff" strokeWidth="6" fill="none" />
+        </mask>
+        <path
+          d={refPath}
+          mask={`url(#${maskId})`}
+          stroke="var(--color-sector)"
+          strokeWidth="1.5"
+          strokeDasharray="5 5"
+          fill="none"
+          opacity="0.55"
+        />
 
         <g data-ghost transform={`translate(${REF_END} 250) rotate(180)`}>
           <g transform="scale(0.38)">
