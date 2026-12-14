@@ -156,3 +156,31 @@ ahora. Añadir inglés = un diccionario más con el mismo tipo.
 
 Tono: directo y de pista, segunda persona, frases cortas. Se nombra lo que el piloto entiende
 («entrada en curva», «subviraje»), no cómo está hecho.
+
+## Rediseño de diciembre: más carrera en cada sección
+
+Decidido con Pablo el 14-12-2026. La landing se veía plana: el fondo de recta en perspectiva
+no parecía un circuito y el GT3 del configurador era un dibujo de juguete.
+
+**Objetivos**
+- Hero: fondo WebGL de una curva de circuito de noche vista desde un dron, con estelas de larga
+  exposición (faros blancos, pilotos rojos) que fluyen por la trazada. El scroll las acelera y el
+  semáforo de salida las suelta a los 900 ms, como antes.
+- Configurador como panel técnico de box: barra de sesión arriba, plano técnico con rejilla y cotas,
+  el Porsche 911 GT3 R (992) redibujado a escala (1 mm = 0,19 px) en vista lateral y frontal, y los
+  ocho ajustes como barras de telemetría con su rango. Al entrar en pantalla el coche llega rodando
+  y asienta la suspensión.
+- Setups: una franja de pista vista desde arriba con un GT que la recorre al ritmo del scroll y
+  cruza la línea de meta.
+- Coaching: duelo con el coche fantasma: tu coche y el de referencia recorren la misma curva con el
+  scroll y se ve dónde se abre el hueco.
+
+**No objetivos:** cambiar los renders de Setups, datos reales, logos o marcas de terceros,
+dependencias nuevas (todo en SVG, WebGL y GSAP).
+
+**Decisiones**
+- Las dos vistas del coche van dentro de un solo `role="img"` con la etiqueta del ajuste; los SVG
+  de dentro son decorativos. Así el lector de pantalla oye un único coche.
+- Los componentes nuevos (`RaceStrip`, `GhostDuel`) usan ScrollTrigger con `scrub` dentro de
+  `gsap.matchMedia(MOTION_OK)`; con reduced-motion se quedan en su fotograma final.
+- Paleta y tipografía no cambian: asfalto, sector morado, verde de mejor vuelta y rojo de freno.

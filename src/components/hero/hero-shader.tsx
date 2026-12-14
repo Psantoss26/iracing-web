@@ -8,8 +8,9 @@ attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
-// Recta de circuito de noche vista desde una cámara baja: asfalto con goma, línea blanca,
-// pianos rojos y blancos, focos en el horizonte y estelas de velocidad hacia el punto de fuga.
+// Curva de circuito de noche vista desde un dron, como una foto de larga exposición:
+// hierba y grava a oscuras, pianos en el vértice, torres de focos y las estelas de los coches
+// (faros blancos delante, pilotos rojos detrás) que fluyen por la trazada.
 // uDist es la distancia recorrida: la acumula JS, así un cambio de velocidad nunca hace saltar la escena.
 const FRAGMENT = `
 precision highp float;
@@ -20,8 +21,11 @@ uniform float uTime;
 
 const vec3 ASPHALT = vec3(0.082, 0.086, 0.102);
 const vec3 SECTOR = vec3(0.698, 0.427, 1.0);
-const vec3 KERB_RED = vec3(0.86, 0.2, 0.16);
-const vec3 KERB_WHITE = vec3(0.82, 0.83, 0.85);
+const vec3 KERB_RED = vec3(0.78, 0.17, 0.14);
+const vec3 KERB_WHITE = vec3(0.8, 0.81, 0.83);
+const vec3 HEAD = vec3(1.0, 0.95, 0.86);
+const vec3 TAIL = vec3(1.0, 0.16, 0.1);
+const float HALF_W = 0.105;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -32,87 +36,117 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+float fbm(vec2 p) { return 0.6 * noise(p) + 0.3 * noise(p * 2.3 + 7.1) + 0.1 * noise(p * 5.1 + 3.7); }
+
+// Eje del circuito: una ese enlazada, y = f(x) en coordenadas del mundo.
+float track(float x) { return 0.34 * sin(x * 1.2 + 0.5) + 0.1 * sin(x * 2.6 + 1.9); }
+float dTrack(float x) { return 0.408 * cos(x * 1.2 + 0.5) + 0.26 * cos(x * 2.6 + 1.9); }
+float ddTrack(float x) { return -0.4896 * sin(x * 1.2 + 0.5) - 0.676 * sin(x * 2.6 + 1.9); }
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float aspect = uRes.x / uRes.y;
-  float horizon = 0.58;
-  vec2 vp = vec2(0.66, horizon);
-  vec3 col;
+  float zoom = 1.8;
+  float px = zoom / uRes.y;
 
-  // Brillo morado del horizonte, como los focos de un circuito de noche.
-  float glowX = exp(-pow((uv.x - vp.x) * aspect * 1.4, 2.0));
-  vec3 haze = SECTOR * 0.42 * glowX + vec3(0.07, 0.07, 0.1);
+  // Cámara de dron: cenital, girada y con una deriva lenta, como si flotara sobre la curva.
+  vec2 p = (uv - vec2(0.64, 0.52)) * vec2(aspect, 1.0) * zoom;
+  float a = -0.38 + 0.025 * sin(uTime * 0.05);
+  p = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
+  p += vec2(0.05 * sin(uTime * 0.043), 0.03 * cos(uTime * 0.037));
 
-  if (uv.y > horizon) {
-    float h = uv.y - horizon;
-    col = mix(haze, ASPHALT * 0.8, smoothstep(0.0, 0.32, h));
-    // Torres de focos: puntos de luz en fila sobre el horizonte. Se suman las celdas vecinas
-    // para que el halo de un foco no se corte en el borde de su celda.
-    float base = floor(uv.x * aspect * 18.0);
-    for (int k = -1; k <= 1; k++) {
-      float cell = base + float(k);
-      float r = hash(vec2(cell, 7.0));
-      vec2 lp = vec2((cell + 0.5) / (aspect * 18.0), horizon + 0.012 + r * 0.03);
-      vec2 d = (uv - lp) * vec2(aspect, 1.0);
-      float flicker = 0.75 + 0.25 * sin(uTime * (1.0 + r * 2.0) + r * 20.0);
-      float on = step(0.55, r) * flicker;
-      vec3 tint = mix(vec3(1.0, 0.93, 0.85), SECTOR, step(0.85, r));
-      col += tint * on * exp(-dot(d, d) * 9000.0) * (0.35 + glowX) * 2.2;
-      col += tint * on * exp(-dot(d, d) * 900.0) * 0.1;
-    }
-  } else {
-    float dy = horizon - uv.y;
-    float camH = 2.6;
-    float z = camH * 1.6 / dy;
-    // La recta se curva suavemente hacia el fondo y cambia de lado despacio.
-    float bend = sin(uTime * 0.11) * 0.0045;
-    float x = (uv.x - vp.x) * aspect * camH / dy - bend * z * z;
+  float slope = dTrack(p.x);
+  float nrm = inversesqrt(1.0 + slope * slope);
+  float off = (p.y - track(p.x)) * nrm;      // distancia con signo al eje
+  float curv = ddTrack(p.x) * nrm * nrm * nrm; // curvatura: signo = lado del vértice
+  float side = sign(curv);
+  float bend = smoothstep(0.25, 1.1, abs(curv));
+  float ao = abs(off);
+  float along = p.x / nrm;
 
-    float halfW = 6.0;
-    float ax = abs(x);
-    // Filtro por distancia: los detalles finos se funden lejos para que no hagan moiré.
-    float far = smoothstep(18.0, 70.0, z);
+  // Torres de focos junto a la pista: charcos de luz cálida sobre el suelo.
+  float pools = 0.0;
+  for (int k = 0; k < 5; k++) {
+    float lx = -2.4 + float(k) * 1.25;
+    float sd = mod(float(k), 2.0) * 2.0 - 1.0;
+    vec2 lp = vec2(lx, track(lx) + sd * 0.36);
+    pools += exp(-dot(p - lp, p - lp) * 5.0);
+  }
+  float light = 0.5 + 1.1 * pools;
 
-    vec3 road = vec3(0.2, 0.205, 0.225);
-    road *= 0.85 + 0.3 * mix(noise(vec2(x * 6.0, (z + uDist) * 3.0)), 0.5, far);
-    // Goma de la trazada: banda más oscura que serpentea.
-    float line = 1.8 * sin((z + uDist) * 0.05236); // periodo de 120 m
-    road *= 1.0 - 0.4 * exp(-pow((x - line) * 0.9, 2.0));
+  // Hierba, grava fuera de las curvas y escapatoria de asfalto.
+  vec3 col = vec3(0.03, 0.045, 0.038) * (0.6 + 0.8 * fbm(p * 14.0));
+  col = mix(col, vec3(0.05, 0.07, 0.055), 0.5 * smoothstep(0.5, 0.75, noise(p * 3.0)));
+  float gravelW = 0.2 * bend;
+  float outer = step(0.0, -off * side);
+  float gravel = outer * smoothstep(HALF_W + 0.05 + gravelW + px, HALF_W + 0.05 + gravelW - px, ao) * step(0.001, gravelW);
+  vec3 gravelCol = vec3(0.16, 0.145, 0.12) * (0.7 + 0.6 * hash(floor(p * 260.0)));
+  col = mix(col, gravelCol, gravel);
+  col = mix(col, vec3(0.075, 0.078, 0.085) * (0.8 + 0.4 * noise(p * 40.0)), smoothstep(HALF_W + 0.05 + px, HALF_W + 0.05 - px, ao));
 
-    vec3 kerb = mix(KERB_RED, KERB_WHITE, step(0.5, fract((z + uDist) / 6.0)));
-    kerb = mix(kerb, (KERB_RED + KERB_WHITE) * 0.5, far);
+  // Pianos en el interior de las curvas y uno más fino por fuera.
+  float stripe = step(0.5, fract(along * 22.0));
+  vec3 kerb = mix(KERB_RED, KERB_WHITE, stripe);
+  float kerbIn = (1.0 - outer) * bend * smoothstep(HALF_W + 0.03 + px, HALF_W + 0.03 - px, ao);
+  float kerbOut = outer * bend * smoothstep(HALF_W + 0.015 + px, HALF_W + 0.015 - px, ao);
+  col = mix(col, kerb, max(kerbIn, kerbOut));
 
-    vec3 runoff = vec3(0.1, 0.105, 0.115) * (0.8 + 0.4 * mix(noise(vec2(x * 2.0, (z + uDist) * 2.0)), 0.5, far));
+  // Asfalto con grano, goma en la trazada y líneas blancas de borde.
+  float racing = clamp(curv * 0.09, -0.07, 0.07);
+  vec3 road = vec3(0.12, 0.125, 0.135) * (0.8 + 0.35 * fbm(p * 60.0));
+  road *= 1.0 - 0.35 * exp(-pow((off - racing) * 28.0, 2.0));
+  col = mix(col, road, smoothstep(HALF_W + px, HALF_W - px, ao));
+  float edge = smoothstep(px * 1.5, 0.0, abs(ao - HALF_W + 0.006));
+  col = mix(col, KERB_WHITE * 0.75, edge * 0.8);
 
-    float edgeW = 0.18;
-    float kerbW = 1.3;
-    float aa = 0.02 * z;
-    col = runoff;
-    col = mix(col, kerb, smoothstep(halfW + kerbW + aa, halfW + kerbW - aa, ax));
-    col = mix(col, KERB_WHITE * 0.9, smoothstep(halfW + aa, halfW - aa, ax));
-    col = mix(col, road, smoothstep(halfW - edgeW + aa, halfW - edgeW - aa, ax));
+  col *= light;
 
-    // Luz de los focos en el asfalto y niebla hacia el horizonte.
-    col *= 0.6 + 0.9 * exp(-pow(x * 0.06, 2.0)) * (0.4 + glowX);
-    // Reflejo morado del horizonte sobre el asfalto cercano a la trazada.
-    col += SECTOR * 0.05 * exp(-pow(x * 0.12, 2.0)) * smoothstep(60.0, 12.0, z);
-    col = mix(col, haze, smoothstep(12.0, 160.0, z));
+  // Estelas: cuatro coches por la trazada, cada uno con su ritmo; la cola se apaga en rojo.
+  vec3 trails = vec3(0.0);
+  for (int k = 0; k < 4; k++) {
+    float fk = float(k);
+    float lane = racing + (hash(vec2(fk, 1.0)) - 0.5) * 0.06;
+    float lat = off - lane;
+    float spacing = 2.2 + fk * 0.55;
+    float travel = uDist * (0.028 + fk * 0.004);
+    float q = (along - travel) / spacing + hash(vec2(fk, 2.0));
+    float cell = floor(q);
+    float on = step(0.3, hash(vec2(cell, fk + 5.0)));
+    float len = 0.55 + 0.25 * hash(vec2(cell, fk));
+    float t = (fract(q) - (1.0 - len)) / len; // 0 = cola, 1 = el coche
+    float inTrail = step(0.0, t) * on;
+    float w = max(0.0035, px * 0.9);
+    float headL = exp(-pow((lat - 0.008) / w, 2.0)) + exp(-pow((lat + 0.008) / w, 2.0));
+    float tailL = exp(-pow((lat - 0.009) / w, 2.0)) + exp(-pow((lat + 0.009) / w, 2.0));
+    float fade = t * t;
+    vec3 c = mix(TAIL * tailL, HEAD * headL, smoothstep(0.55, 1.0, t)) * fade;
+    // El coche: un punto brillante con halo al frente de la estela.
+    float head = exp(-pow((t - 1.0) * len * spacing / 0.03, 2.0)) * exp(-pow(lat / 0.03, 2.0));
+    trails += (c * 1.6 + HEAD * head * 0.9) * inTrail;
+  }
+  // La exposición larga deja un rastro tenue de todas las vueltas anteriores.
+  float ghost = exp(-pow((off - racing) / 0.022, 2.0));
+  trails += mix(TAIL, HEAD, 0.35) * ghost * 0.06;
+  col += trails * (0.85 + 0.6 * uBoost);
 
-    // Estelas de velocidad que nacen en el punto de fuga; crecen al hacer scroll.
-    vec2 d = (uv - vp) * vec2(aspect, 1.0);
-    float ang = atan(d.y, d.x);
-    float lane = floor(ang * 60.0);
-    float rnd = hash(vec2(lane, 3.0));
-    float seg = fract(0.25 / max(length(d), 0.001) * (0.6 + rnd) - uDist / 60.0 - rnd * 7.0);
-    float width = 1.0 - abs(fract(ang * 60.0) - 0.5) * 2.0;
-    float streak = step(0.72, rnd) * smoothstep(0.0, 0.25, seg) * step(seg, 0.25) * smoothstep(0.6, 1.0, width);
-    vec3 tint = rnd > 0.93 ? vec3(0.204, 0.835, 0.541) : rnd > 0.84 ? SECTOR : vec3(0.95);
-    col += tint * streak * (0.12 + 0.45 * uBoost) * smoothstep(0.02, 0.3, length(d));
+  // Torres de focos: el punto de luz y su destello.
+  for (int k = 0; k < 5; k++) {
+    float lx = -2.4 + float(k) * 1.25;
+    float sd = mod(float(k), 2.0) * 2.0 - 1.0;
+    vec2 lp = vec2(lx, track(lx) + sd * 0.36);
+    vec2 d = p - lp;
+    float flicker = 0.85 + 0.15 * sin(uTime * 1.3 + float(k) * 2.1);
+    col += vec3(1.0, 0.93, 0.82) * flicker * (exp(-dot(d, d) * 9000.0) * 1.4 + exp(-dot(d, d) * 400.0) * 0.08);
   }
 
+  // Bruma morada de los focos en la parte alta.
+  col += SECTOR * 0.05 * smoothstep(0.4, 1.0, uv.y) * smoothstep(0.2, 0.9, uv.x);
+
   // Más oscuro a la izquierda, detrás del texto, y fundido con el asfalto abajo.
-  float keep = mix(0.28, 1.0, smoothstep(0.12, 0.72, uv.x)) * smoothstep(0.0, 0.25, uv.y);
-  col = mix(ASPHALT, col, keep);
+  float keep = mix(0.3, 1.0, smoothstep(0.1, 0.7, uv.x)) * smoothstep(0.0, 0.28, uv.y);
+  col = mix(ASPHALT * 0.7, col, keep);
+  vec2 v = uv - 0.5;
+  col *= 1.0 - 0.45 * dot(v, v);
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.018;
   gl_FragColor = vec4(col, 1.0);
 }
@@ -135,8 +169,8 @@ const CRUISE = 22;
 const MAX_EXTRA = 70;
 
 /**
- * Fondo del hero en WebGL: una recta de circuito que se recorre.
- * La salida arranca desde parado, el scroll acelera de forma suave, se pausa fuera de vista
+ * Fondo del hero en WebGL: una curva de noche vista desde un dron con las estelas de los coches.
+ * Las estelas arrancan desde parado, el scroll acelera de forma suave, se pausa fuera de vista
  * y con reduced-motion pinta un solo fotograma.
  */
 export function HeroShader() {
@@ -171,8 +205,8 @@ export function HeroShader() {
     const uBoost = gl.getUniformLocation(program, "uBoost");
     const uTime = gl.getUniformLocation(program, "uTime");
 
-    // La distancia se reinicia cada 6000 m (múltiplo del piano, la goma y las estelas) para no perder precisión en float.
-    const WRAP = 6000;
+    // La distancia se reinicia de tarde en tarde para no perder precisión en float (un salto cada hora larga).
+    const WRAP = 100000;
     let dist = 0;
     let speed = 0;
     let time = 0;
@@ -222,7 +256,7 @@ export function HeroShader() {
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      // Hasta que se apaga el semáforo el coche está parado; luego sale y el scroll suma velocidad.
+      // Hasta que se apaga el semáforo los coches están parados; luego sale y el scroll suma velocidad.
       const launched = now >= launchAt;
       const extra = Math.min(Math.abs(getScrollVelocity()) * 1.6, MAX_EXTRA);
       const target = launched ? CRUISE + extra : 0;
