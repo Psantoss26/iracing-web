@@ -44,14 +44,14 @@ describe("Setups", () => {
     expect(screen.getAllByRole("article")).toHaveLength(publicSetups.length);
   });
 
-  it("cada hoja enseña el coche, su foto en 16:9, el tiempo y las condiciones de pista", () => {
+  it("cada hoja enseña el coche, su render de iRacing, el tiempo y las condiciones de pista", () => {
     render(<Setups t={es.setups} locale="es" />);
     for (const s of publicSetups) {
       const card = screen.getByRole("article", { name: `${s.car} ${s.track}` });
       expect(within(card).getByRole("heading", { level: 3 })).toHaveTextContent(s.car);
-      const photo = card.querySelector("img")!;
-      expect(photo.closest(".aspect-video")).not.toBeNull();
-      expect(photo.getAttribute("src")).toContain(encodeURIComponent(s.photo.src));
+      expect(s.render).toMatch(/^\/cars\/[a-z0-9-]+\.webp$/);
+      expect(card.querySelector("img")!.getAttribute("src")).toContain(encodeURIComponent(s.render));
+      expect(within(card).getByText(es.setups.render)).toBeInTheDocument();
       expect(within(card).getByText(s.lapTime)).toBeInTheDocument();
       expect(within(card).getByText(`${s.conditions.trackTemp} °C`)).toBeInTheDocument();
       expect(within(card).getByText(es.setups.rubber[s.conditions.rubber])).toBeInTheDocument();

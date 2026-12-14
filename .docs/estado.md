@@ -21,9 +21,15 @@ Actualizado el 14-12-2026.
   estelas). La distancia recorrida la acumula JS y el scroll solo suma velocidad con inercia,
   así que no da saltos ni se raya al hacer scroll. La resolución se manda en cada fotograma
   porque, con StrictMode, el segundo montaje se quedaba sin ella y pintaba negro.
-- Setups: cada hoja lleva el nombre exacto del coche en iRacing y su foto real de Wikimedia
-  Commons (licencia libre, recortada a 16:9 y 1280×720 en `public/cars/`, con crédito), el
-  tiempo de referencia y las condiciones: asfalto, aire, cielo y hora, y goma en pista.
+- Setups: cada hoja lleva el nombre exacto del coche en iRacing y su render oficial de iRacing
+  sin fondo, sobre un fondo de estudio oscuro, más el tiempo de referencia y las condiciones:
+  asfalto, aire, cielo y hora, y goma en pista. Los renders salen de
+  `images-static.iracing.com/img/cars/<coche>/<coche>-small.jpg` (480×270, el mismo encuadre
+  3/4 para todos). Se recortaron con rembg (`isnet-general-use`) y están en `public/cars/` como
+  WebP transparente de 480×240, todos con el mismo margen y apoyados en la misma línea. Tienen
+  copyright de iRacing: Pablo decidió usarlos igualmente. Si se cambia un render en
+  `public/cars/`, hay que borrar `.next/dev/cache/images` o el servidor de desarrollo sigue
+  sirviendo la imagen vieja.
 - Configurador: Porsche 911 GT3 R (992) dibujado en SVG (`gt3-car.tsx`). La altura, el ala,
   el reparto de frenada, las barras, el diferencial y el control de tracción se ven en el coche;
   cada consejo tiene «Ver en el coche» y la hoja de setup marca el valor que cambia.

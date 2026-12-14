@@ -50,7 +50,7 @@ export const es = {
     weather: { sun: "Despejado", clouds: "Nublado", rain: "Lluvia" },
     time: { morning: "mañana", afternoon: "tarde", evening: "atardecer", night: "noche" },
     rubber: { low: "Poca", medium: "Media", high: "Mucha" },
-    photo: "Foto:",
+    render: "Render: iRacing",
     lapTime: "Vuelta de referencia",
     by: "por",
     downloads: "descargas",

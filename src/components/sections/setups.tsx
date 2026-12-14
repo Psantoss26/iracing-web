@@ -125,27 +125,40 @@ function SetupSheet({ setup: s, t, locale }: { setup: PublicSetup; t: Dictionary
       aria-labelledby={`${carId} ${trackId}`}
       className="group flex h-full flex-col overflow-hidden rounded-panel bg-white/80 ring-1 ring-[#c9ccd2] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgb(21_22_26/0.45)] hover:ring-graphite"
     >
-      <div className="relative aspect-video overflow-hidden bg-ink">
-        <Image
-          src={s.photo.src}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 30rem, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      {/* Estudio: foco desde arriba, suelo con reflejo y el render de iRacing sin fondo encima. */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#3a3d46_0%,#1b1c21_55%,#121317_100%)]">
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-[38%] bg-linear-to-b from-white/[0.06] to-transparent [mask-image:linear-gradient(to_bottom,black,transparent)]"
         />
-        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/20 to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-[38%] h-px bg-linear-to-r from-transparent via-white/15 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="absolute bottom-[9%] left-1/2 h-[14%] w-[78%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl"
+        />
+        <Image
+          src={s.render}
+          alt=""
+          width={480}
+          height={240}
+          sizes="(min-width: 1280px) 26rem, (min-width: 640px) 45vw, 92vw"
+          className="absolute inset-x-[3%] bottom-[6%] h-auto w-[94%] transition-transform duration-500 ease-out group-hover:-translate-x-1.5 group-hover:scale-[1.03]"
+        />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
-          <span className="cut-corner bg-ink/80 px-2.5 py-1 text-small font-semibold text-paper backdrop-blur-sm">
+          <span className="cut-corner bg-paper/10 px-2.5 py-1 text-small font-semibold text-paper ring-1 ring-white/15 backdrop-blur-sm">
             {t.classes[s.class]}
           </span>
           <span className={`rounded-control px-2 py-1 text-small font-semibold ${kindTone[s.kind]}`}>{t.kinds[s.kind]}</span>
         </div>
-        <h3 id={carId} className="type-livery absolute inset-x-4 bottom-3 text-[1.45rem] leading-tight text-paper">
-          {s.car}
-        </h3>
       </div>
 
       <div className="flex flex-1 flex-col p-6">
+        <h3 id={carId} className="type-livery mb-3 text-[1.35rem] leading-tight">
+          {s.car}
+        </h3>
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <p id={trackId} className="type-wide text-[1.15rem] leading-tight font-bold">
@@ -177,14 +190,7 @@ function SetupSheet({ setup: s, t, locale }: { setup: PublicSetup; t: Dictionary
           <p className="text-small text-graphite">
             {t.by} {s.author} · <span className="nums">{new Intl.NumberFormat(locale).format(s.downloads)}</span> {t.downloads}
           </p>
-          <a
-            href={s.photo.source}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 text-[0.75rem] text-graphite underline-offset-2 hover:underline"
-          >
-            {t.photo} {s.photo.author} · {s.photo.license}
-          </a>
+          <p className="shrink-0 text-[0.75rem] text-graphite">{t.render}</p>
         </div>
       </div>
     </article>

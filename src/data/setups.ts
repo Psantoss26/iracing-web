@@ -7,9 +7,6 @@ export type Weather = "sun" | "clouds" | "rain";
 export type Rubber = "low" | "medium" | "high";
 export type TimeOfDay = "morning" | "afternoon" | "evening" | "night";
 
-/** Foto del coche con licencia libre de Wikimedia Commons. Todas están recortadas a 16:9 y 1280×720. */
-export type CarPhoto = { src: string; author: string; license: string; source: string };
-
 export type PublicSetup = {
   id: string;
   class: SetupClass;
@@ -20,12 +17,11 @@ export type PublicSetup = {
   kind: SetupKind;
   lapTime: string;
   conditions: { trackTemp: number; airTemp: number; weather: Weather; rubber: Rubber; time: TimeOfDay };
-  photo: CarPhoto;
+  /** Render oficial de iRacing, sin fondo, en un lienzo transparente de 480×240 (`public/cars/`). */
+  render: string;
   author: string;
   downloads: number;
 };
-
-const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
 export const publicSetups: PublicSetup[] = [
   {
@@ -37,12 +33,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "race",
     lapTime: "2:17,884",
     conditions: { trackTemp: 31, airTemp: 22, weather: "clouds", rubber: "high", time: "afternoon" },
-    photo: {
-      src: "/cars/porsche-911-gt3-r-992.webp",
-      author: "Chaos12041",
-      license: "CC BY-SA 4.0",
-      source: commons("Porsche_rutronik.jpg"),
-    },
+    render: "/cars/porsche-911-gt3-r-992.webp",
     author: "m.okafor",
     downloads: 4120,
   },
@@ -55,12 +46,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "qualy",
     lapTime: "1:38,215",
     conditions: { trackTemp: 38, airTemp: 27, weather: "sun", rubber: "medium", time: "afternoon" },
-    photo: {
-      src: "/cars/porsche-963-gtp.webp",
-      author: "MarcelX42",
-      license: "CC BY-SA 4.0",
-      source: commons("2023_6_Hours_of_Spa-Francorchamps_Porsche_Penske_Motorsport_Porsche_963_No.6_(DSC06987).jpg"),
-    },
+    render: "/cars/porsche-963-gtp.webp",
     author: "lucia.r",
     downloads: 2380,
   },
@@ -73,12 +59,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "race",
     lapTime: "2:13,402",
     conditions: { trackTemp: 26, airTemp: 19, weather: "clouds", rubber: "medium", time: "morning" },
-    photo: {
-      src: "/cars/fia-f4.webp",
-      author: "Darrell Martin",
-      license: "CC0",
-      source: commons("Deagen_Fairclough_-_Team_JHR_Developments_(53080515080).jpg"),
-    },
+    render: "/cars/fia-f4.webp",
     author: "kenta_s",
     downloads: 3015,
   },
@@ -91,12 +72,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "race",
     lapTime: "1:22,961",
     conditions: { trackTemp: 44, airTemp: 30, weather: "sun", rubber: "high", time: "afternoon" },
-    photo: {
-      src: "/cars/bmw-m4-gt3.webp",
-      author: "Calreyn88",
-      license: "CC BY-SA 4.0",
-      source: commons("2022_BMW_M4_GT3_(19047).jpg"),
-    },
+    render: "/cars/bmw-m4-gt3.webp",
     author: "dlaurent",
     downloads: 1870,
   },
@@ -109,12 +85,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "race",
     lapTime: "2:01,337",
     conditions: { trackTemp: 29, airTemp: 21, weather: "sun", rubber: "medium", time: "evening" },
-    photo: {
-      src: "/cars/hyundai-elantra-n-tcr.webp",
-      author: "Calreyn88",
-      license: "CC0",
-      source: commons("2023_Hyundai_Elantra_N_TCR.jpg"),
-    },
+    render: "/cars/hyundai-elantra-n-tcr.webp",
     author: "pjanssen",
     downloads: 960,
   },
@@ -127,12 +98,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "wet",
     lapTime: "1:44,120",
     conditions: { trackTemp: 18, airTemp: 16, weather: "rain", rubber: "low", time: "afternoon" },
-    photo: {
-      src: "/cars/ferrari-296-gt3.webp",
-      author: "Road Atlanta Turn 5",
-      license: "CC BY-SA 4.0",
-      source: commons("2025_6_Hours_of_Imola_AF_Corse_Ferrari_296_No.21_-_Heriau,_Mann,_Rovera.jpg"),
-    },
+    render: "/cars/ferrari-296-gt3.webp",
     author: "m.okafor",
     downloads: 1290,
   },
@@ -145,12 +111,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "race",
     lapTime: "1:49,770",
     conditions: { trackTemp: 23, airTemp: 17, weather: "clouds", rubber: "high", time: "night" },
-    photo: {
-      src: "/cars/cadillac-v-series-r-gtp.webp",
-      author: "MarcelX42",
-      license: "CC BY-SA 4.0",
-      source: commons("2023_6_Hours_of_Spa-Francorchamps_Cadillac_Racing_Cadillac_V-Series.R_No.3_(DSC07010).jpg"),
-    },
+    render: "/cars/cadillac-v-series-r-gtp.webp",
     author: "ana.vidal",
     downloads: 1544,
   },
@@ -163,12 +124,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "qualy",
     lapTime: "1:06,905",
     conditions: { trackTemp: 35, airTemp: 24, weather: "sun", rubber: "medium", time: "morning" },
-    photo: {
-      src: "/cars/dallara-ir18.webp",
-      author: "Steve from Austin, TX, USA",
-      license: "CC BY-SA 2.0",
-      source: commons("2019_Indy_car_classic-19_(32520094397).jpg"),
-    },
+    render: "/cars/dallara-ir18.webp",
     author: "t.becker",
     downloads: 2204,
   },
@@ -181,12 +137,7 @@ export const publicSetups: PublicSetup[] = [
     kind: "qualy",
     lapTime: "1:37,051",
     conditions: { trackTemp: 33, airTemp: 25, weather: "sun", rubber: "low", time: "morning" },
-    photo: {
-      src: "/cars/honda-civic-type-r-tcr.webp",
-      author: "Poppo154",
-      license: "CC BY-SA 4.0",
-      source: commons("Stefano_Comini_TCR_Honda_Civic.jpg"),
-    },
+    render: "/cars/honda-civic-type-r-tcr.webp",
     author: "kenta_s",
     downloads: 812,
   },
