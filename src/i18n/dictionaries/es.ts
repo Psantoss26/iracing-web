@@ -24,16 +24,31 @@ export const es = {
     secondary: "Ver el coaching",
     countdownLabel: "El calendario semanal cambia en",
     units: { days: "d", hours: "h", minutes: "m", seconds: "s" },
-    track: {
-      label: "Vuelta de ejemplo en un circuito ficticio",
-      lap: "Vuelta",
-      delta: "Delta",
+    photo: {
+      alt: "Un Ferrari 488 GTE verde, dorsal 57, frena de noche en la chicane Dunlop de Le Mans con las gradas iluminadas detrás",
+      credit: "Foto: Martin Lee · CC BY-SA 2.0",
+      creditHref:
+        "https://commons.wikimedia.org/wiki/File:The_Ferrari_488_GTE_EVO_-_Takesh_Kimura,_Scott_Huffaker_%26_Daniel_Serra_brakes_for_Dunlop_Chicane_at_night_during_the_2023_Le_Mans_(53469580336).jpg",
+    },
+    timing: {
+      label: "Clasificación de ejemplo, GT3 en Spa",
+      title: "Clasificación · GT3",
+      live: "En directo",
+      you: "Tú",
+      position: "Pos.",
+      driver: "Piloto",
+      gap: "Hueco",
+      leader: "Líder",
       sectors: ["S1", "S2", "S3"],
-      legend: [
-        { tone: "sector", text: "Más rápido de la sesión" },
-        { tone: "pb", text: "Tu mejor marca" },
-        { tone: "slow", text: "Más lento" },
-      ],
+      tones: { sector: "Más rápido de la sesión", pb: "Mejor marca personal", slow: "Más lento", pending: "Sin tiempo" },
+    },
+    telemetry: {
+      title: "Telemetría · vuelta en directo",
+      speed: "km/h",
+      gear: "Marcha",
+      throttle: "Acelerador",
+      brake: "Freno",
+      trace: "Traza de velocidad, acelerador y freno de los últimos ocho segundos",
     },
   },
   setups: {
