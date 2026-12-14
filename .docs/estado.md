@@ -13,7 +13,20 @@ Actualizado el 14-12-2026.
   guía en carril horizontal, overlays en vivo, coaching con trazas, datos de ejemplo y cierre.
 - Rutas por idioma (`/es`) y diccionario de textos, preparado para un segundo idioma.
 - Reduced-motion respetado en todo; sin JS se ve el contenido en su estado final.
-- 34 tests (lógica y componentes), tipos, lint y build en verde.
+- 39 tests (lógica y componentes), tipos, lint y build en verde.
+
+## Hecho: landing más visual (14-12-2026)
+
+- Hero: el shader es ahora una recta de circuito de noche (asfalto con goma, pianos, focos y
+  estelas). La distancia recorrida la acumula JS y el scroll solo suma velocidad con inercia,
+  así que no da saltos ni se raya al hacer scroll. La resolución se manda en cada fotograma
+  porque, con StrictMode, el segundo montaje se quedaba sin ella y pintaba negro.
+- Setups: cada hoja lleva el nombre exacto del coche en iRacing y su foto real de Wikimedia
+  Commons (licencia libre, recortada a 16:9 y 1280×720 en `public/cars/`, con crédito), el
+  tiempo de referencia y las condiciones: asfalto, aire, cielo y hora, y goma en pista.
+- Configurador: Porsche 911 GT3 R (992) dibujado en SVG (`gt3-car.tsx`). La altura, el ala,
+  el reparto de frenada, las barras, el diferencial y el control de tracción se ven en el coche;
+  cada consejo tiene «Ver en el coche» y la hoja de setup marca el valor que cambia.
 
 ## Pendiente
 

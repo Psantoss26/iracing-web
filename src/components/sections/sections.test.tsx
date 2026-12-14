@@ -43,6 +43,20 @@ describe("Setups", () => {
     await user.click(screen.getByRole("button", { name: es.setups.all }));
     expect(screen.getAllByRole("article")).toHaveLength(publicSetups.length);
   });
+
+  it("cada hoja enseña el coche, su foto en 16:9, el tiempo y las condiciones de pista", () => {
+    render(<Setups t={es.setups} locale="es" />);
+    for (const s of publicSetups) {
+      const card = screen.getByRole("article", { name: `${s.car} ${s.track}` });
+      expect(within(card).getByRole("heading", { level: 3 })).toHaveTextContent(s.car);
+      const photo = card.querySelector("img")!;
+      expect(photo.closest(".aspect-video")).not.toBeNull();
+      expect(photo.getAttribute("src")).toContain(encodeURIComponent(s.photo.src));
+      expect(within(card).getByText(s.lapTime)).toBeInTheDocument();
+      expect(within(card).getByText(`${s.conditions.trackTemp} °C`)).toBeInTheDocument();
+      expect(within(card).getByText(es.setups.rubber[s.conditions.rubber])).toBeInTheDocument();
+    }
+  });
 });
 
 describe("Configurador", () => {
@@ -66,6 +80,22 @@ describe("Configurador", () => {
 
     fireEvent.change(slider, { target: { value: "0" } });
     expect(changes()).toEqual([text("brake-bias-rear"), text("front-arb-soft"), text("diff-coast-less")]);
+  });
+
+  it("enseña en el coche el cambio que eliges", async () => {
+    const user = userEvent.setup();
+    render(<Configurator t={es.configurator} />);
+    const car = () => screen.getByRole("img", { name: /Porsche 911 GT3 R/ });
+
+    await user.click(screen.getByRole("radio", { name: es.configurator.phase.options.entry }));
+    await user.click(screen.getByRole("radio", { name: es.configurator.symptom.options.understeer }));
+    expect(car()).toHaveAccessibleName(expect.stringContaining(es.configurator.car.settings.brakeBias));
+
+    const shows = screen.getAllByRole("button", { name: new RegExp(es.configurator.car.show) });
+    expect(shows[0]).toHaveAttribute("aria-pressed", "true");
+    await user.click(shows[1]);
+    expect(shows[1]).toHaveAttribute("aria-pressed", "true");
+    expect(car()).not.toHaveAccessibleName(expect.stringContaining(es.configurator.car.settings.brakeBias));
   });
 });
 

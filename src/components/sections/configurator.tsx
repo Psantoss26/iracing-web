@@ -3,7 +3,9 @@
 import { useId, useMemo, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { advise, PHASES, SPEEDS, SYMPTOMS, type Axle, type Phase, type Speed, type Symptom } from "@/lib/setup-advisor";
+import { applyRule, GT3_BASELINE, GT3_SETTINGS, settingFor, type Gt3Setting } from "@/lib/gt3-setup";
+import { advise, PHASES, SPEEDS, SYMPTOMS, type Phase, type Speed, type Symptom } from "@/lib/setup-advisor";
+import { Gt3Car } from "./gt3-car";
 import { SectionHeading } from "./section-heading";
 
 type Props = { t: Dictionary["configurator"] };
@@ -17,6 +19,14 @@ export function Configurator({ t }: Props) {
 
   const advice = useMemo(() => advise({ phase, symptom, speed, style: style / 100 }), [phase, symptom, speed, style]);
   const key = advice.map((a) => a.id).join("|");
+
+  // El coche enseña un cambio cada vez: el primero de la lista, o el que elija el piloto.
+  const [picked, setPicked] = useState({ key: "", index: 0 });
+  const shownIndex = picked.key === key ? picked.index : 0;
+  const steps = advice.map((a) => settingFor(a.id));
+  const shownSetting: Gt3Setting = steps[shownIndex];
+  const shown = { setting: shownSetting, setup: applyRule(advice[shownIndex].id) };
+  const value = (s: Gt3Setting, v: number) => `${v.toLocaleString("es-ES")}${t.car.units[s]}`;
 
   // Cuando cambia la receta, los cambios nuevos entran en orden, como una lista de tareas para el box.
   useGSAP(
@@ -67,35 +77,99 @@ export function Configurator({ t }: Props) {
             </div>
           </form>
 
-          <div className="grid gap-8 sm:grid-cols-[minmax(0,10rem)_1fr] lg:col-span-7 lg:gap-10">
-            <CarDiagram axles={advice.map((a) => a.axle)} symptom={symptom} t={t} />
-
-            <div>
-              <h3 id="advice-title" className="type-wide text-h3 font-bold">
-                {t.resultTitle}
-              </h3>
-              <ol aria-labelledby="advice-title" aria-live="polite" className="mt-6 space-y-3">
-                {advice.map((a, i) => {
-                  const r = t.rules[a.id];
+          <div className="lg:col-span-7">
+            <figure className="cut-corner bg-carbon/60 p-4 ring-1 ring-line sm:p-6">
+              <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="type-wide font-bold">{t.car.name}</span>
+                <span className="text-small text-fog">{t.car.sheet}</span>
+              </figcaption>
+              <div className="mt-4">
+                <Gt3Car
+                  setup={shown.setup}
+                  active={shown.setting}
+                  label={t.car.label
+                    .replace("{setting}", t.car.settings[shown.setting])
+                    .replace("{from}", value(shown.setting, GT3_BASELINE[shown.setting]))
+                    .replace("{to}", value(shown.setting, shown.setup[shown.setting]))}
+                />
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-control bg-line ring-1 ring-line sm:grid-cols-4">
+                {GT3_SETTINGS.map((s) => {
+                  const step = steps.indexOf(s);
+                  const isShown = s === shown.setting;
                   return (
-                    <li key={a.id} data-advice className="cut-corner grid grid-cols-[2.25rem_1fr] gap-4 bg-carbon p-5">
-                      <span aria-hidden className="nums type-livery text-[1.6rem] leading-none text-sector">
-                        {i + 1}
-                      </span>
-                      <div>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <h4 className="font-semibold text-chalk">{r.change}</h4>
-                          <span className="nums text-small font-semibold text-sector">{r.amount}</span>
-                        </div>
-                        <p className="mt-1.5 text-small text-fog">{r.why}</p>
-                        <p className="mt-2 text-small text-fog/80">{t.axles[a.axle]}</p>
-                      </div>
-                    </li>
+                    <div key={s} className={`relative bg-asphalt px-3 py-2.5 ${isShown ? "bg-sector/15" : ""}`}>
+                      <dt className="flex items-center gap-1.5 text-[0.75rem] text-fog">
+                        {step >= 0 && (
+                          <span
+                            aria-hidden
+                            className={`nums grid size-4 place-items-center rounded-full text-[0.65rem] font-bold ${isShown ? "bg-sector text-asphalt" : "ring-1 ring-sector text-sector"}`}
+                          >
+                            {step + 1}
+                          </span>
+                        )}
+                        {t.car.settings[s]}
+                      </dt>
+                      <dd className={`nums mt-0.5 font-semibold ${isShown ? "text-sector" : "text-chalk"}`}>
+                        {isShown ? (
+                          <>
+                            <span className="text-fog line-through decoration-fog/60">{value(s, GT3_BASELINE[s])}</span>
+                            <span aria-hidden> → </span>
+                            {value(s, shown.setup[s])}
+                          </>
+                        ) : (
+                          value(s, GT3_BASELINE[s])
+                        )}
+                      </dd>
+                    </div>
                   );
                 })}
-              </ol>
-              <p className="mt-6 prose-measure text-small text-fog">{t.resultNote}</p>
-            </div>
+              </dl>
+              <p className="mt-3 text-small text-fog/80">{t.car.note}</p>
+            </figure>
+
+            <h3 id="advice-title" className="type-wide mt-10 text-h3 font-bold">
+              {t.resultTitle}
+            </h3>
+            <ol aria-labelledby="advice-title" aria-live="polite" className="mt-6 space-y-3">
+              {advice.map((a, i) => {
+                const r = t.rules[a.id];
+                const isShown = i === shownIndex;
+                return (
+                  <li
+                    key={a.id}
+                    data-advice
+                    className={`cut-corner grid grid-cols-[2.25rem_1fr] gap-4 p-5 transition-colors ${isShown ? "bg-sector/12 ring-1 ring-sector/60" : "bg-carbon"}`}
+                  >
+                    <span aria-hidden className="nums type-livery text-[1.6rem] leading-none text-sector">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h4 className="font-semibold text-chalk">{r.change}</h4>
+                        <span className="nums text-small font-semibold text-sector">{r.amount}</span>
+                      </div>
+                      <p className="mt-1.5 text-small text-fog">{r.why}</p>
+                      <button
+                        type="button"
+                        aria-pressed={isShown}
+                        onClick={() => setPicked({ key, index: i })}
+                        className="mt-3 inline-flex min-h-11 items-center gap-2 text-small font-semibold text-sector underline-offset-4 hover:underline aria-pressed:text-chalk"
+                      >
+                        <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+                          <path d="M1 10.5 3 7h4l2-2.5h3.5L15 8v2.5Z" />
+                          <circle cx="4.5" cy="11" r="1.6" fill="currentColor" />
+                          <circle cx="11.5" cy="11" r="1.6" fill="currentColor" />
+                        </svg>
+                        {t.car.show}
+                        <span className="sr-only">: {t.car.settings[settingFor(a.id)]}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-6 prose-measure text-small text-fog">{t.resultNote}</p>
           </div>
         </div>
       </div>
@@ -136,48 +210,5 @@ function Segmented<T extends string>({ legend, name, options, labels, value, onC
         ))}
       </div>
     </fieldset>
-  );
-}
-
-/** Coche visto desde arriba: el eje que tocan los cambios se ilumina y la flecha enseña el síntoma. */
-function CarDiagram({ axles, symptom, t }: { axles: Axle[]; symptom: Symptom; t: Props["t"] }) {
-  const weight = (axle: Axle) => {
-    const i = axles.indexOf(axle);
-    return i === -1 ? 0 : i === 0 ? 1 : 0.55;
-  };
-  const axle = (which: Axle, y: number) => {
-    const w = weight(which);
-    return (
-      <g style={{ opacity: 0.35 + w * 0.65, transition: "opacity 300ms ease" }}>
-        <rect x="8" y={y - 22} width="104" height="44" rx="6" fill="var(--color-sector)" opacity={w * 0.18} />
-        {[14, 88].map((x) => (
-          <rect key={x} x={x} y={y - 16} width="18" height="32" rx="3" fill={w ? "var(--color-sector)" : "var(--color-line)"} />
-        ))}
-        <line x1="32" x2="88" y1={y} y2={y} stroke={w ? "var(--color-sector)" : "var(--color-line)"} strokeWidth="3" />
-      </g>
-    );
-  };
-
-  return (
-    <figure className="mx-auto w-36 sm:w-full">
-      <svg viewBox="0 0 120 260" role="img" aria-label={`${t.diagramLabel}: ${t.symptom.names[symptom]}`} className="w-full">
-        {/* Trayectoria deseada y la que hace el coche */}
-        <path d="M60 250 C 60 160, 60 90, 100 20" fill="none" stroke="var(--color-line)" strokeWidth="2" strokeDasharray="4 5" />
-        <path
-          d={symptom === "understeer" ? "M60 250 C 60 160, 64 80, 72 10" : "M60 250 C 60 170, 48 90, 118 40"}
-          fill="none"
-          stroke="var(--color-slow)"
-          strokeWidth="2"
-          style={{ transition: "d 400ms ease" }}
-        />
-        {axle("front", 70)}
-        {axle("rear", 190)}
-        <path d="M44 48 L76 48 L82 120 L84 210 L36 210 L38 120 Z" fill="var(--color-carbon)" stroke="var(--color-fog)" strokeWidth="1.5" />
-        <rect x="26" y="36" width="68" height="8" rx="2" fill="var(--color-fog)" />
-        <rect x="30" y="216" width="60" height="10" rx="2" fill="var(--color-fog)" />
-        <ellipse cx="60" cy="128" rx="10" ry="16" fill="var(--color-asphalt)" stroke="var(--color-line)" />
-      </svg>
-      <figcaption className="mt-3 text-center text-small text-fog">{t.symptom.names[symptom]}</figcaption>
-    </figure>
   );
 }
