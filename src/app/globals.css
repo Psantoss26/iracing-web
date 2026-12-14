@@ -129,6 +129,21 @@
     color: var(--color-ink);
   }
 
+  /* Foto de fondo del hero: en móvil se funde por abajo; en escritorio también por la izquierda,
+     para que el texto quede sobre asfalto liso. */
+  .hero-photo-mask {
+    mask-image: linear-gradient(to top, transparent 0%, #000 35%);
+  }
+
+  @media (min-width: 64rem) {
+    .hero-photo-mask {
+      mask-image:
+        linear-gradient(to right, transparent 0%, #000 38%),
+        linear-gradient(to top, transparent 0%, #000 28%);
+      mask-composite: intersect;
+    }
+  }
+
   /* Corte en diagonal: solo para elementos «de pista» */
   .cut-corner {
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));

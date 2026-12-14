@@ -24,7 +24,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </a>
       <SiteNav t={dict.nav} />
       <main id="contenido">
-        <Hero t={dict.hero} locale={lang} />
+        <Hero t={dict.hero} />
         <Setups t={dict.setups} locale={lang} />
         <Configurator t={dict.configurator} />
         <Coaching t={dict.coaching} locale={lang} />

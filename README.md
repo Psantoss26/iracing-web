@@ -56,3 +56,7 @@ Testing Library y jsdom.
 ## Licencia
 
 Código bajo licencia [MIT](LICENSE). La licencia no cubre las marcas: «iRacing» pertenece a iRacing.com Motorsport Simulations.
+
+### Foto del hero
+
+`public/cars/porsche-911-gt3-r-nordschleife.webp` es el Porsche 911 GT3 R nº 912 de Manthey Racing en el Nordschleife, en la carrera de clasificación para las 24 Horas de Nürburgring de 2018. Foto de Philipp Ganjon en [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:912_h1.jpg) bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), recortada por la derecha y por arriba para dejar el coche a la derecha, reducida a 2400 px y pasada a WebP. La licencia obliga a citar al autor y la licencia y a indicar los cambios: el crédito va en el pie de la foto (`hero.photo.credit` en los diccionarios) y no se puede quitar. La versión recortada también se distribuye bajo CC BY-SA 4.0.
