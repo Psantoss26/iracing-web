@@ -43,11 +43,6 @@ export const es = {
     filterLabel: "Filtrar por clase",
     all: "Todas",
     classes: { gt3: "GT3", proto: "Prototipos", formula: "Monoplazas", touring: "Turismos" },
-    strip: {
-      label: "Vuelta de la hoja de {track}: el coche recorre los tres sectores y cruza la meta en {lap}",
-      sector: "S{n}",
-      lap: "Vuelta",
-    },
     kinds: { race: "Carrera", qualy: "Clasificación", wet: "Mojado" },
     conditions: { trackTemp: "Asfalto", airTemp: "Aire", weather: "Cielo", rubber: "Goma en pista" },
     weather: { sun: "Despejado", clouds: "Nublado", rain: "Lluvia" },

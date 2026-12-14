@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { coachingLosses } from "@/data/coaching-lap";
 import { publicSetups } from "@/data/setups";
 import { es } from "@/i18n/dictionaries/es";
-import { formatLapTime, formatSeconds } from "@/lib/format";
+import { formatSeconds } from "@/lib/format";
 import { rules } from "@/lib/setup-advisor";
 import { Coaching } from "./coaching";
 import { Configurator } from "./configurator";
-import { Setups, STRIP_SECTORS } from "./setups";
+import { Setups } from "./setups";
 
 describe("Diccionario", () => {
   it("la navegación solo lleva a Setups, Configurador y Coaching", () => {
@@ -62,25 +62,6 @@ describe("Setups", () => {
       expect(within(card).getByText(`${s.conditions.trackTemp} °C`)).toBeInTheDocument();
       expect(within(card).getByText(es.setups.rubber[s.conditions.rubber])).toBeInTheDocument();
     }
-  });
-});
-
-describe("Franja de carrera de Setups", () => {
-  it("los parciales suman el tiempo de la hoja que enseña", () => {
-    const sum = STRIP_SECTORS.reduce((a, b) => a + b, 0);
-    expect(formatLapTime(sum, "es")).toBe(publicSetups[0].lapTime);
-  });
-
-  it("con reduced-motion se queda en la meta, con la vuelta cerrada y los sectores encendidos", () => {
-    const { container } = render(<Setups t={es.setups} locale="es" />);
-    const lap = publicSetups[0].lapTime;
-    expect(screen.getByRole("img", { name: new RegExp(`${publicSetups[0].track}.*${lap}`) })).toBeInTheDocument();
-    expect(container.querySelector("[data-car]")).toHaveAttribute("transform", expect.stringMatching(/^translate\(940 /));
-    const lapCell = screen.getByText(es.setups.strip.lap).closest("div")!;
-    expect(lapCell).toHaveTextContent(lap);
-    const sectors = container.querySelectorAll<HTMLElement>("[data-sector]");
-    expect(sectors).toHaveLength(3);
-    for (const s of sectors) expect(s.style.opacity).toBe("");
   });
 });
 

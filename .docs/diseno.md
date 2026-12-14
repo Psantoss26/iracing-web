@@ -175,6 +175,8 @@ no parecía un circuito y el GT3 del configurador era un dibujo de juguete.
 - Coaching: duelo con el coche fantasma: tu coche y el de referencia recorren la misma curva con el
   scroll y se ve dónde se abre el hueco.
 
+**Cambio del mismo día:** se quita la franja de pista de Setups; Pablo no quiere coches dibujados.
+
 **Cambio del mismo día:** Pablo no quiere un coche dibujado. El configurador enseña una foto real
 del GT3 con sus piezas señaladas y los ajustes encima, y nada más: se quitan el plano, las cotas,
 la vista frontal y el esquema de curva.
@@ -185,6 +187,6 @@ dependencias nuevas (todo en SVG, WebGL y GSAP).
 **Decisiones**
 - Las dos vistas del coche van dentro de un solo `role="img"` con la etiqueta del ajuste; los SVG
   de dentro son decorativos. Así el lector de pantalla oye un único coche.
-- Los componentes nuevos (`RaceStrip`, `GhostDuel`) usan ScrollTrigger con `scrub` dentro de
+- Los componentes nuevos (`GhostDuel`) usan ScrollTrigger con `scrub` dentro de
   `gsap.matchMedia(MOTION_OK)`; con reduced-motion se quedan en su fotograma final.
 - Paleta y tipografía no cambian: asfalto, sector morado, verde de mejor vuelta y rojo de freno.

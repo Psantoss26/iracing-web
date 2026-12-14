@@ -5,14 +5,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { publicSetups, SETUP_CLASSES, type PublicSetup, type SetupClass, type Weather } from "@/data/setups";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { Flip, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { RaceStrip } from "./race-strip";
 import { SectionHeading } from "./section-heading";
 
 type Props = { t: Dictionary["setups"]; locale: string };
 type Filter = SetupClass | "all";
-
-/** Parciales de la primera hoja (Spa): suman su tiempo de vuelta. */
-export const STRIP_SECTORS = [41.212, 58.406, 38.266] as const;
 
 const kindTone: Record<PublicSetup["kind"], string> = {
   race: "bg-ink text-paper",
@@ -79,7 +75,6 @@ export function Setups({ t, locale }: Props) {
     <section id="setups" ref={root} aria-labelledby="setups-title" className="surface-paper py-28 lg:py-36">
       <div className="shell">
         <SectionHeading eyebrow={t.eyebrow} id="setups-title" title={t.title} lead={t.lead} tone="paper" />
-        <RaceStrip t={t.strip} track={publicSetups[0].track} sectors={STRIP_SECTORS} locale={locale} />
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
           <div role="group" aria-label={t.filterLabel} className="flex flex-wrap gap-2">
