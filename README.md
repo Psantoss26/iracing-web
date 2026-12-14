@@ -52,3 +52,7 @@ src/
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP 3.15 (ScrollTrigger,
 DrawSVG, MotionPath, Flip) con `@gsap/react`, Lenis y WebGL2 sin librerías. Tests con Vitest,
 Testing Library y jsdom.
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE). La licencia no cubre las marcas: «iRacing» pertenece a iRacing.com Motorsport Simulations.
