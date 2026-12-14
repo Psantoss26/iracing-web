@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { coachingLosses } from "@/data/coaching-lap";
+import { coachingComparison, coachingLosses } from "@/data/coaching-lap";
+import { coachingPlans, rateTiers } from "@/data/coaching-plans";
 import { publicSetups } from "@/data/setups";
 import { es } from "@/i18n/dictionaries/es";
-import { formatSeconds } from "@/lib/format";
+import { quote } from "@/lib/coaching-price";
+import { formatLapTime, formatSeconds } from "@/lib/format";
 import { rules } from "@/lib/setup-advisor";
 import { Coaching } from "./coaching";
 import { Configurator } from "./configurator";
@@ -115,6 +117,70 @@ describe("Coaching", () => {
       expect(items[i]).toHaveTextContent(formatSeconds(f.loss, "es", { signed: true }));
       expect(items[i]).toHaveTextContent(es.coaching.findings[i]);
     });
+  });
+});
+
+describe("Coach de Coaching", () => {
+  it("el coach se presenta con su foto, cómo es una sesión y el crédito de la foto", () => {
+    render(<Coaching t={es.coaching} locale="es" />);
+    const { coach } = es.coaching;
+    const figure = screen.getByRole("figure", { name: coach.name });
+    expect(within(figure).getByRole("img", { name: coach.alt })).toBeInTheDocument();
+    expect(figure).toHaveTextContent(coach.intro);
+    coach.steps.forEach((step) => expect(figure).toHaveTextContent(step.title));
+    expect(within(figure).getByRole("link", { name: coach.credit })).toHaveAttribute("href", coach.creditHref);
+  });
+
+  it("el coach va antes de la telemetría y las tarifas cierran la sección", () => {
+    render(<Coaching t={es.coaching} locale="es" />);
+    const coach = screen.getByRole("figure", { name: es.coaching.coach.name });
+    const chart = screen.getByRole("group", { name: es.coaching.chartLabel });
+    const pricing = screen.getByRole("region", { name: es.coaching.pricing.title });
+    const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(coach, chart)).toBe(true);
+    expect(before(chart, pricing)).toBe(true);
+  });
+});
+
+describe("Telemetría de Coaching", () => {
+  it("enseña un carril por canal y los tiempos de las dos vueltas", () => {
+    render(<Coaching t={es.coaching} locale="es" />);
+    const chart = screen.getByRole("group", { name: es.coaching.chartLabel });
+    for (const label of Object.values(es.coaching.channels)) {
+      expect(within(chart).getByRole("img", { name: label })).toBeInTheDocument();
+    }
+    expect(chart).toHaveTextContent(formatLapTime(coachingComparison.lapTime.you, "es"));
+    expect(chart).toHaveTextContent(formatLapTime(coachingComparison.lapTime.reference, "es"));
+  });
+});
+
+describe("Tarifas de Coaching", () => {
+  // toHaveTextContent normaliza el espacio duro que pone Intl antes de «€»; el esperado también.
+  const eur = (n: number) =>
+    new Intl.NumberFormat("es", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n).replace(/\s/g, " ");
+
+  it("cada plan enseña sus horas, el precio por hora y el total", () => {
+    render(<Coaching t={es.coaching} locale="es" />);
+    const list = screen.getByRole("list", { name: es.coaching.pricing.plansLabel });
+    const plans = within(list).getAllByRole("listitem").filter((li) => li.parentElement === list);
+    expect(plans).toHaveLength(coachingPlans.length);
+    coachingPlans.forEach((plan, i) => {
+      const q = quote(rateTiers, plan.hours);
+      expect(plans[i]).toHaveTextContent(es.coaching.pricing.plans[i].name);
+      expect(plans[i]).toHaveTextContent(eur(q.total));
+      expect(plans[i]).toHaveTextContent(eur(q.rate));
+    });
+  });
+
+  it("la calculadora rehace el presupuesto al cambiar las horas", () => {
+    render(<Coaching t={es.coaching} locale="es" />);
+    const slider = screen.getByRole("slider", { name: es.coaching.pricing.calculator.label });
+    const result = screen.getByRole("status");
+    fireEvent.change(slider, { target: { value: "12" } });
+    expect(result).toHaveTextContent(eur(quote(rateTiers, 12).total));
+    expect(result).toHaveTextContent(eur(quote(rateTiers, 12).saving));
+    fireEvent.change(slider, { target: { value: "3" } });
+    expect(result).toHaveTextContent(eur(105));
   });
 });
 

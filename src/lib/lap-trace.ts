@@ -12,21 +12,37 @@ export type Corner = {
   brake: number;
   /** Aceleración a la salida (m/s²). */
   accel: number;
+  /** Acelerador a la salida (%), por si no se puede ir a fondo. 100 si no se indica. */
+  throttle?: number;
+  /** Hacia dónde gira: 1 a la derecha (por defecto), -1 a la izquierda. */
+  turn?: 1 | -1;
 };
 
 export type LapProfile = { length: number; vmax: number; corners: Corner[] };
 
-export function speedAt({ length, vmax, corners }: LapProfile, d: number): number {
+/** La curva que limita la velocidad en `d`, si alguna lo hace, y si se está frenando para ella. */
+function limitAt({ length, vmax, corners }: LapProfile, d: number) {
   let v = vmax;
+  let corner: Corner | null = null;
+  let braking = false;
   for (const c of corners) {
     // La misma curva en la vuelta anterior, en esta y en la siguiente.
     for (const at of [c.at - length, c.at, c.at + length]) {
       const gap = at - d;
       const a = gap >= 0 ? c.brake : c.accel;
-      v = Math.min(v, Math.sqrt(c.vmin ** 2 + 2 * a * Math.abs(gap)));
+      const limit = Math.sqrt(c.vmin ** 2 + 2 * a * Math.abs(gap));
+      if (limit < v) {
+        v = limit;
+        corner = c;
+        braking = gap >= 0;
+      }
     }
   }
-  return v;
+  return { v, corner, braking };
+}
+
+export function speedAt(profile: LapProfile, d: number): number {
+  return limitAt(profile, d).v;
 }
 
 export type LapComparison = {
@@ -38,6 +54,8 @@ export type LapComparison = {
   /** Tiempo perdido en cada curva, en el orden de `reference.corners`. */
   losses: number[];
   total: number;
+  /** Tiempo de cada vuelta completa, en segundos. */
+  lapTime: { reference: number; you: number };
 };
 
 export function compareLaps(reference: LapProfile, you: LapProfile, samples: number): LapComparison {
@@ -79,5 +97,53 @@ export function compareLaps(reference: LapProfile, you: LapProfile, samples: num
     return lossBetween(from, to);
   });
 
-  return { distance, reference: refSpeed, you: youSpeed, delta, losses, total };
+  return {
+    distance,
+    reference: refSpeed,
+    you: youSpeed,
+    delta,
+    losses,
+    total,
+    lapTime: { reference: tRef, you: tYou },
+  };
+}
+
+/** Deceleración que corresponde a pisar el freno a fondo (m/s²). */
+const FULL_BRAKE = 15;
+/** Ancho (m) del giro de volante alrededor del vértice. */
+const STEER_WIDTH = 70;
+
+export type LapChannels = {
+  distance: number[];
+  /** Acelerador, 0–100 %. */
+  throttle: number[];
+  /** Freno, 0–100 %. */
+  brake: number[];
+  /** Ángulo de volante en grados: positivo a la derecha. */
+  steering: number[];
+};
+
+/** Pedales y volante de una vuelta, en la misma malla de distancia que `compareLaps`. */
+export function lapChannels(profile: LapProfile, samples: number): LapChannels {
+  const { length, corners } = profile;
+  const step = length / samples;
+  const ch: LapChannels = { distance: [], throttle: [], brake: [], steering: [] };
+
+  for (let i = 0; i <= samples; i++) {
+    const d = i * step;
+    const { corner, braking } = limitAt(profile, d);
+    ch.distance.push(d);
+    ch.brake.push(corner && braking ? (100 * corner.brake) / FULL_BRAKE : 0);
+    ch.throttle.push(!corner ? 100 : braking ? 0 : (corner.throttle ?? 100));
+
+    let steer = 0;
+    for (const c of corners) {
+      const amplitude = (6500 / (c.vmin * 3.6)) * (c.turn ?? 1);
+      for (const at of [c.at - length, c.at, c.at + length]) {
+        steer += amplitude * Math.exp(-(((d - at) / STEER_WIDTH) ** 2) / 2);
+      }
+    }
+    ch.steering.push(steer);
+  }
+  return ch;
 }

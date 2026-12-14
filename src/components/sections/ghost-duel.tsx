@@ -11,6 +11,7 @@ type Props = {
   corner: number;
   loss: number;
   locale: string;
+  className?: string;
 };
 
 // Horquilla a derechas: recta de frenada, curva y salida hacia la izquierda.
@@ -24,7 +25,7 @@ const youPath = `${LINE}L${YOU_END} 250`;
  * Duelo con el coche fantasma: tu coche y el de referencia recorren la misma curva con el scroll
  * y el hueco crece donde pierdes. Con reduced-motion se queda en el final, con el hueco ya abierto.
  */
-export function GhostDuel({ t, corner, loss, locale }: Props) {
+export function GhostDuel({ t, corner, loss, locale, className = "" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const gapRef = useRef<HTMLSpanElement>(null);
   const maskId = `${useId()}-trail`;
@@ -89,7 +90,7 @@ export function GhostDuel({ t, corner, loss, locale }: Props) {
   );
 
   return (
-    <div ref={root} className="cut-corner max-w-xl bg-carbon p-5 xl:max-w-none">
+    <div ref={root} className={`cut-corner flex flex-col justify-between bg-carbon p-5 ${className}`}>
       <div className="flex items-baseline justify-between gap-4">
         <p className="text-small text-fog">{t.title.replace("{n}", String(corner + 1))}</p>
         <p className="nums text-small text-fog">
